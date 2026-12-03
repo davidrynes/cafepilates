@@ -210,6 +210,42 @@
     </section>
   </main>
 
+  <!--
+    POP-UP S AKCÍ – Vánoční Barre & Bubbles
+    • Stejnému návštěvníkovi se ukáže nejvýš jednou za 3 dny (data-opakovat-dny). Pamatuje si to jen jeho prohlížeč.
+    • Od času v data-do se přestane ukazovat sám. Každý termín zmizí, jakmile začne (data-zacatek).
+    • Náhled kdykoli: adresa stránky s ?promo na konci (…/rozvrh-a-cenik?promo).
+    • Další akce: přepište texty, obrázek, data a hlavně data-promo na nový název – pak ji uvidí i ti, kdo zavřeli tu minulou.
+    • Pop-up vypnout: smažte celý blok <dialog>…</dialog>.
+  -->
+  <dialog class="promo" data-promo="barre-bubbles-2026" data-do="2026-12-20T14:00" data-opakovat-dny="3" aria-labelledby="promo-nadpis">
+    <button class="promo__close" type="button" aria-label="Zavřít" data-promo-zavrit>✕</button>
+    <img class="promo__img" src="assets/img/akce/barre-bubbles.webp" width="1120" height="714" alt="">
+    <div class="promo__body">
+      <h2 class="sr-only" id="promo-nadpis">Vánoční Barre &amp; Bubbles</h2>
+      <p class="promo__lead">Přijďte si užít svůj předvánoční rituál. Se svou oblíbenou instruktorkou si nejdřív zacvičíte prodlouženou vánoční lekci a&nbsp;pak si dáte něco dobrého.</p>
+      <p class="promo__raut"><strong>Vánoční rautík v&nbsp;naší kavárně:</strong> kávička, prosecco a&nbsp;další nápoje, croissanty, zdravé mlsání, chlebíčky s&nbsp;čerstvou pomazánkou, ovocný talíř a&nbsp;mnoho dalšího.</p>
+      <ul class="promo__terminy">
+        <li data-zacatek="2026-12-19T15:00">
+          <span class="promo__den">Sobota 19. 12.</span>
+          <span class="promo__cas">15:00 – 16:30</span>
+          <span class="promo__kdo">Helena</span>
+        </li>
+        <li data-zacatek="2026-12-20T14:00">
+          <span class="promo__den">Neděle 20. 12.</span>
+          <span class="promo__cas">14:00 – 15:30</span>
+          <span class="promo__kdo">Kristýna R.</span>
+        </li>
+      </ul>
+      <p class="promo__cena"><span>Cena</span> <strong>399&nbsp;Kč</strong></p>
+      <p class="promo__pozn">Rezervujte přes rezervační systém. Nelze uplatnit permanentku ani členství.</p>
+      <div class="promo__akce">
+        <a class="btn btn--primary" href="#rezervace" data-promo-zavrit>Rezervovat</a>
+        <button class="btn btn--ghost" type="button" data-promo-zavrit>Zavřít</button>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">

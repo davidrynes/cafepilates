@@ -37,6 +37,8 @@ Adresy fungují i bez `.html` – Netlify servíruje `menu.html` i na `/menu`.
 
 **Oznámení nahoře** – v `index.html` blok `<div class="announce">…</div>`. Když není co oznamovat, celý blok smažte.
 
+**Pop-up s akcí** – na stránce `rozvrh-a-cenik.html` blok `<dialog class="promo">…</dialog>` (pod `</main>`), návod je v komentáři nad ním. Stejnému návštěvníkovi se ukáže nejvýš jednou za `data-opakovat-dny` dní (pamatuje si to jen jeho prohlížeč), po čase v `data-do` se sám přestane ukazovat a každý termín zmizí, jakmile začne. Náhled kdykoli na `/rozvrh-a-cenik?promo`. Obrázky akcí jsou v `assets/img/akce/`. Pro další akci přepište texty, obrázek, data a `data-promo` na nový název; pop-up vypnete smazáním celého bloku.
+
 **Ceny** – `rozvrh-a-cenik.html` (ceník) a v `index.html` „Ceník v kostce“. Při změně upravte obě místa.
 
 **Lektorky** – `instruktorky.html`. Každá lektorka je jeden blok `<article … id="…">`. Fotky jsou v `assets/img/lektorky/` jako čtverce 720 × 720 px v rámečku s lístky a logem na bílém pozadí (stejně jako původní grafiky). Bílé pozadí na webu splyne se světlou kartou. Lektorka bez fotky má zatím siluetu v rámečku (`veronika-l.webp`). Řada fotek na úvodní stránce je v `index.html` (sekce „Náš tým“).

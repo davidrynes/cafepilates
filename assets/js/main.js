@@ -284,6 +284,43 @@
     });
   }
 
+  /* --- Pop-up s akcí (<dialog class="promo">) ----------------------------
+     Stejnému návštěvníkovi se ukáže nejvýš jednou za data-opakovat-dny dní.
+     Datum posledního zobrazení si pamatuje jen jeho prohlížeč (localStorage),
+     na server se nic neposílá. ?promo v adrese ho ukáže vždy (náhled). */
+  var promo = $("dialog.promo");
+  if (promo && typeof promo.showModal === "function") {
+    var ted = Date.now();
+    each($$("[data-zacatek]", promo), function (li) {
+      if (Date.parse(li.getAttribute("data-zacatek")) <= ted) li.parentNode.removeChild(li);
+    });
+    var konec = Date.parse(promo.getAttribute("data-do") || "");
+    var klic = "cp-promo:" + (promo.getAttribute("data-promo") || "akce");
+    var dny = parseFloat(promo.getAttribute("data-opakovat-dny")) || 3;
+    var nahled = /[?&]promo\b/.test(location.search);
+    var naposledy = 0;
+    try { naposledy = parseInt(localStorage.getItem(klic), 10) || 0; } catch (e) { /* soukromé okno */ }
+
+    var zbyvaTermin = !$(".promo__terminy", promo) || !!$("[data-zacatek]", promo);
+    var platna = !(konec <= ted) && zbyvaTermin;
+    if (nahled || (platna && ted - naposledy > dny * 864e5)) {
+      setTimeout(function () {
+        if (document.querySelector("dialog[open]")) return;   // neotvírat přes galerii apod.
+        promo.showModal();
+        try { localStorage.setItem(klic, String(Date.now())); } catch (e) { /* nevadí */ }
+      }, nahled ? 0 : 1500);
+    }
+    each($$("[data-promo-zavrit]", promo), function (el) {
+      el.addEventListener("click", function () { promo.close(); });
+    });
+    // klik vedle okna (na ztmavené pozadí) zavře pop-up
+    promo.addEventListener("click", function (e) {
+      if (e.target !== promo) return;
+      var r = promo.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) promo.close();
+    });
+  }
+
   /* --- Mapa se načte až po kliknutí (bez cookies Googlu předem) --------- */
   each($$("[data-map-src]"), function (btn) {
     btn.addEventListener("click", function () {

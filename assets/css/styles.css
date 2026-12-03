@@ -1296,3 +1296,118 @@ html:not(.js) .filters--js { display: none; }
 .simple-list li > div br { display: none; }
 .tiles--2 .frame { aspect-ratio: 1; }
 .booking:has(iframe) .booking__loading { display: none; }
+
+/* ==========================================================================
+   Pop-up s akcí (rozvrh-a-cenik.html, <dialog class="promo">)
+   ========================================================================== */
+
+.promo {
+  width: min(540px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card);
+  background: #f5f0e9;               /* stejná jako plakát */
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(30, 22, 18, .35);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.promo::backdrop { background: rgba(30, 22, 18, .62); }
+.promo[open] { animation: promo-in .4s ease both; }
+.promo[open]::backdrop { animation: promo-fade .4s ease both; }
+@keyframes promo-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes promo-fade { from { opacity: 0; } }
+html:has(.promo[open]) { overflow: hidden; }
+
+.promo__img { display: block; width: 100%; height: auto; }
+.promo__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: var(--ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(30, 22, 18, .18);
+}
+.promo__close:hover { background: #fff; }
+
+.promo__body {
+  padding: 6px clamp(18px, 5vw, 36px) clamp(22px, 5vw, 32px);
+  text-align: center;
+}
+.promo__body p { margin: 0 0 12px; }
+.promo__lead { font-size: 1.02rem; }
+.promo__raut { font-size: .92rem; color: var(--muted); }
+.promo__raut strong { color: var(--accent); font-weight: 600; }
+
+.promo__terminy {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 460px) {
+  .promo__terminy { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+}
+.promo__terminy li {
+  display: grid;
+  gap: 2px;
+  padding: 14px 10px;
+  border: 1.5px dashed #8daa9d;
+  border-radius: 16px;
+  background: #fbf8f4;
+}
+@media (max-width: 459px) {          /* na mobilu termín v jednom řádku: den a čas vlevo, lektorka vpravo */
+  .promo__terminy li {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 10px 16px;
+    text-align: left;
+  }
+  .promo__kdo { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+}
+.promo__den { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.promo__cas { font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; }
+.promo__kdo { color: var(--primary); font-weight: 600; }
+
+.promo__body .promo__cena {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 2px 0 8px;
+  padding: 6px 26px;
+  border-radius: var(--r-btn);
+  background: #b3c9bf;
+}
+.promo__cena span { font-size: .9rem; }
+.promo__cena strong { font-family: var(--f-display); font-size: 1.5rem; font-weight: 600; }
+.promo__pozn { font-size: .84rem; color: var(--muted); }
+
+.promo__akce {
+  position: sticky;                  /* tlačítka zůstanou vidět i na nízké obrazovce */
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px calc(-1 * clamp(18px, 5vw, 36px)) calc(-1 * clamp(22px, 5vw, 32px));
+  padding: 12px clamp(18px, 5vw, 36px) clamp(16px, 4vw, 24px);
+  background: linear-gradient(to bottom, rgba(245, 240, 233, 0), #f5f0e9 14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo[open], .promo[open]::backdrop { animation: none; }
+}
