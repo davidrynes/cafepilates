@@ -39,6 +39,8 @@ Adresy fungují i bez `.html` – Netlify servíruje `menu.html` i na `/menu`.
 
 **Pop-up s akcí** – na stránce `rozvrh-a-cenik.html` blok `<dialog class="promo">…</dialog>` (pod `</main>`), návod je v komentáři nad ním. Stejnému návštěvníkovi se ukáže nejvýš jednou za `data-opakovat-dny` dní (pamatuje si to jen jeho prohlížeč), po čase v `data-do` se sám přestane ukazovat a každý termín zmizí, jakmile začne. Náhled kdykoli na `/rozvrh-a-cenik?promo`. Obrázky akcí jsou v `assets/img/akce/`. Pro další akci přepište texty, obrázek, data a `data-promo` na nový název; pop-up vypnete smazáním celého bloku.
 
+**Pop-up „Vánoční otevírací doba“** – ukazuje se na všech stránkách, jednou denně, naposledy 2. 1. 2027. Celý je v `assets/js/main.js` v bloku se stejným názvem: řádky s daty a hodinami jsou v `DOBA`, poslední den v `UKAZOVAT_DO`. Náhled kdykoli na `/?doba`. Po 2. 1. se sám přestane ukazovat a blok je možné smazat. Když se na stránce rozvrhu ukazuje pop-up s akcí, otevírací doba počká na další stránku. Stejná doba je i v `kontakt.html` (blok `<div class="svatky">`, po 2. 1. se sám skryje) a v údajích pro Google v hlavičce `index.html` (`openingHoursSpecification`, zavřené dny mají 00:00–00:00).
+
 **Ceny** – `rozvrh-a-cenik.html` (ceník) a v `index.html` „Ceník v kostce“. Při změně upravte obě místa.
 
 **Lektorky** – `instruktorky.html`. Každá lektorka je jeden blok `<article … id="…">`. Fotky jsou v `assets/img/lektorky/` jako čtverce 720 × 720 px v rámečku s lístky a logem na bílém pozadí (stejně jako původní grafiky). Bílé pozadí na webu splyne se světlou kartou. Lektorka bez fotky má zatím siluetu v rámečku (`veronika-l.webp`). Řada fotek na úvodní stránce je v `index.html` (sekce „Náš tým“).

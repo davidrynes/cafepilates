@@ -1411,3 +1411,72 @@ html:has(.promo[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .promo[open], .promo[open]::backdrop { animation: none; }
 }
+
+/* --- Pop-up „Vánoční otevírací doba“ (vytváří ho assets/js/main.js) -------
+   --j = 1 % šířky okna: rozměry drží poměr k ozdobám na pozadí (podle plakátu). */
+
+.doba {
+  --j: calc(min(540px, 100vw - 24px) / 100);
+  background: var(--bg);
+}
+.doba__obsah {
+  padding: calc(6.6 * var(--j)) calc(7.8 * var(--j)) calc(4.5 * var(--j));
+  background: url("../img/akce/vanoce-2026-pozadi.webp") no-repeat top center / 100% auto;
+  text-align: center;
+}
+.doba__logo { display: block; width: calc(23.4 * var(--j)); height: auto; margin: 0 auto; }
+.doba__misto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .9em;
+  margin: calc(4.2 * var(--j)) 0 calc(2 * var(--j));
+  font-size: max(.56rem, calc(1.8 * var(--j)));
+  line-height: 1.4;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.doba__misto::before,
+.doba__misto::after { content: ""; width: calc(4.5 * var(--j)); height: 1px; background: currentColor; }
+.doba__nadpis { font-size: calc(6.6 * var(--j)); line-height: 1.08; letter-spacing: -.02em; }
+.doba__nadpis em { display: block; white-space: nowrap; }
+
+.doba__seznam { margin: calc(5 * var(--j)) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.doba__radek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.doba__radek.je-po { opacity: .45; }
+.doba__datum { display: block; font-family: var(--f-display); font-size: clamp(.92rem, calc(3.7 * var(--j)), 1.25rem); font-weight: 600; line-height: 1.25; }
+.doba__popis { display: block; margin-top: 3px; font-size: .7rem; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.doba__popis b { color: var(--primary); font-weight: 700; }
+.doba__stav {
+  flex: none;
+  min-width: 112px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-btn);
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+.doba__stav--zavreno { border-color: var(--primary); background: var(--primary); color: var(--on-primary); letter-spacing: .06em; text-transform: uppercase; }
+
+.doba__pata { padding: 18px 20px 20px; background: var(--dark); color: var(--on-dark); text-align: center; }
+.doba__pata p { margin: 0 0 12px; line-height: 1.45; }
+
+/* Sváteční otevírací doba na stránce Kontakt */
+.svatky { max-width: 520px; margin-top: 22px; padding: 20px 22px 8px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.svatky[hidden] { display: none; }
+.svatky .h-display { margin-bottom: 12px; font-size: 1rem; }
+.svatky .simple-list { margin: 0; padding: 0; list-style: none; }
+.svatky .simple-list li { padding: 10px 0; font-size: .95rem; }
+.svatky .simple-list li:last-child { border-bottom: 0; }

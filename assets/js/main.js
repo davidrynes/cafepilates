@@ -284,6 +284,36 @@
     });
   }
 
+  /* --- Bloky s omezenou platností: data-zobrazit-do="RRRR-MM-DD" --------- */
+  // dnešní datum v Praze jako RRRR-MM-DD (dá se porovnávat jako text)
+  function dnesniDatum() {
+    var d = new Date();
+    try {
+      var casti = {};
+      var format = { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" };
+      each(new Intl.DateTimeFormat("en-US", format).formatToParts(d), function (c) { casti[c.type] = c.value; });
+      return casti.year + "-" + casti.month + "-" + casti.day;
+    } catch (e) {
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    }
+  }
+  each($$("[data-zobrazit-do]"), function (el) {
+    if (dnesniDatum() > el.getAttribute("data-zobrazit-do")) el.hidden = true;
+  });
+
+  /* --- Pop-upy: společné zavírání (křížek, tlačítka, klik vedle okna) ---- */
+  var popupNaStrance = false;   // na jedné stránce se ukáže nejvýš jeden pop-up
+  function zaviraniPopupu(okno) {
+    each($$("[data-promo-zavrit]", okno), function (el) {
+      el.addEventListener("click", function () { okno.close(); });
+    });
+    okno.addEventListener("click", function (e) {
+      if (e.target !== okno) return;
+      var r = okno.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) okno.close();
+    });
+  }
+
   /* --- Pop-up s akcí (<dialog class="promo">) ----------------------------
      Stejnému návštěvníkovi se ukáže nejvýš jednou za data-opakovat-dny dní.
      Datum posledního zobrazení si pamatuje jen jeho prohlížeč (localStorage),
@@ -304,22 +334,76 @@
     var zbyvaTermin = !$(".promo__terminy", promo) || !!$("[data-zacatek]", promo);
     var platna = !(konec <= ted) && zbyvaTermin;
     if (nahled || (platna && ted - naposledy > dny * 864e5)) {
+      popupNaStrance = true;
       setTimeout(function () {
         if (document.querySelector("dialog[open]")) return;   // neotvírat přes galerii apod.
         promo.showModal();
         try { localStorage.setItem(klic, String(Date.now())); } catch (e) { /* nevadí */ }
       }, nahled ? 0 : 1500);
     }
-    each($$("[data-promo-zavrit]", promo), function (el) {
-      el.addEventListener("click", function () { promo.close(); });
-    });
-    // klik vedle okna (na ztmavené pozadí) zavře pop-up
-    promo.addEventListener("click", function (e) {
-      if (e.target !== promo) return;
-      var r = promo.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) promo.close();
-    });
+    zaviraniPopupu(promo);
   }
+
+  /* --- Pop-up „Vánoční otevírací doba“ (na všech stránkách) --------------
+     Každému návštěvníkovi se ukáže jednou denně, naposledy v den UKAZOVAT_DO.
+     Pak už se neukáže a celý tento blok je možné smazat.
+     Náhled kdykoli: ?doba na konci adresy (www.cafepilates.cz/?doba).
+     Když se na stránce ukazuje pop-up s akcí (viz výše), počká na další stránku. */
+  (function () {
+    var UKAZOVAT_DO = "2027-01-02";
+    var DOBA = [
+      // od a do (včetně), datum velkým písmem, popis pod ním, hodiny ("" = zavřeno)
+      { od: "2026-12-24", do: "2026-12-27", datum: "24. – 27. 12.", popis: "Čtvrtek – neděle", hodiny: "" },
+      { od: "2026-12-28", do: "2026-12-30", datum: "28. – 30. 12.", popis: "Pondělí – středa", hodiny: "8:00 – 21:00" },
+      { od: "2026-12-31", do: "2027-01-01", datum: "31. 12. – 1. 1.", popis: "Čtvrtek – pátek", hodiny: "" },
+      { od: "2027-01-02", do: "2027-01-02", datum: "od 2. 1.", popis: "Sobota · opět běžná otevírací doba", hodiny: "8:00 – 21:00" }
+    ];
+    var KLIC = "cp-doba:vanoce-2026";
+
+    if (typeof HTMLDialogElement !== "function") return;
+    var dnes = dnesniDatum();
+    var nahled = /[?&]doba\b/.test(location.search);
+    if (!nahled) {
+      if (popupNaStrance || dnes > UKAZOVAT_DO) return;
+      try { if (localStorage.getItem(KLIC) === dnes) return; } catch (e) { /* soukromé okno */ }
+    }
+
+    // cesta k obrázkům podle umístění main.js (stránky v blog/ jsou o složku níž)
+    var skript = $('script[src$="assets/js/main.js"]');
+    var obrazky = skript ? skript.src.replace(/js\/main\.js$/, "img/") : "/assets/img/";
+
+    var radky = DOBA.map(function (r) {
+      var jeDnes = dnes >= r.od && dnes <= r.do;
+      return '<li class="doba__radek' + (dnes > r.do ? " je-po" : "") + '">' +
+        '<div><strong class="doba__datum">' + esc(r.datum).replace(/ /g, "&nbsp;") + "</strong>" +
+        '<span class="doba__popis">' + (jeDnes ? "<b>Dnes</b> · " : "") + esc(r.popis) + "</span></div>" +
+        '<span class="doba__stav' + (r.hodiny ? "" : " doba__stav--zavreno") + '">' + esc(r.hodiny || "Zavřeno") + "</span></li>";
+    }).join("");
+
+    var okno = document.createElement("dialog");
+    okno.className = "promo doba";
+    okno.setAttribute("aria-labelledby", "doba-nadpis");
+    okno.innerHTML =
+      '<button class="promo__close" type="button" aria-label="Zavřít" data-promo-zavrit>✕</button>' +
+      '<div class="doba__obsah">' +
+        '<img class="doba__logo" src="' + obrazky + 'logo-espresso.svg" width="194" height="50" alt="">' +
+        '<p class="doba__misto">Café Pilates · Praha 9 – Letňany</p>' +
+        '<h2 class="doba__nadpis" id="doba-nadpis">Vánoční <em>otevírací&nbsp;doba</em></h2>' +
+        '<ul class="doba__seznam">' + radky + "</ul>" +
+      "</div>" +
+      '<div class="doba__pata">' +
+        "<p>Krásné svátky a&nbsp;šťastný nový rok<br>přeje Café Pilates</p>" +
+        '<button class="btn btn--light btn--small" type="button" data-promo-zavrit>Rozumím</button>' +
+      "</div>";
+    document.body.appendChild(okno);
+    zaviraniPopupu(okno);
+
+    setTimeout(function () {
+      if (document.querySelector("dialog[open]")) return;   // neotvírat přes galerii apod.
+      okno.showModal();
+      try { localStorage.setItem(KLIC, dnes); } catch (e) { /* nevadí */ }
+    }, nahled ? 0 : 1500);
+  })();
 
   /* --- Mapa se načte až po kliknutí (bez cookies Googlu předem) --------- */
   each($$("[data-map-src]"), function (btn) {
